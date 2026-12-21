@@ -44,10 +44,14 @@ Igor has not chosen one for TORX Lab yet.
 
 ## Next gates — each awaits Igor's per-item tap
 1. ~~Incumbent benchmark~~ DONE Dec 21 (verdict below: ship as complement).
-2. Muse connection: custom skill already installed locally
-   (`~/workspace/custom-skills/torx-lab/SKILL.md`), server verified live
-   Dec 21 ~5:24 PM ET (initialize/tools-list/registry_query OK, 24/24 tests).
-   External publish (GitHub/OpenClaw push) is the remaining gated step;
+2. ~~Muse connection~~ PUBLISHED Dec 21, 2026 on Igor's 5:39 PM ET
+   go-ahead: custom skill installed + discoverable via skill search
+   (`~/workspace/custom-skills/torx-lab/{SKILL.md,skill.yaml}`, proper
+   trigger description), verified end-to-end (initialize, tools/list 3
+   tools, registry_query orthogonality REFUTED, prune fixture 5→2 kept,
+   gate PASS −1000 micro / FAIL −23300 micro with hash receipts), repo
+   copy live at muse/SKILL.md + muse/skill.yaml, commit
+   a7c44a87426953ab06c0e515100482e73f7f0fd0. Local MCP, no credential/host;
    a hosted custom.torx-lab connector only if a hosted surface is approved.
 3. OpenClaw submit (verify manifest from primary docs first; Round 2
    closes Dec 23, staged entry is Only-Route Guard, not TORX).
