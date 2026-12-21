@@ -1,0 +1,5 @@
+name: "torx_lab"
+title: "TORX Lab"
+description: "Run the TORX Lab agent tools: deterministic semantic context pruning to cut token resend, a deterministic verification/regression gate with hash receipts instead of an LLM judge, and refutation-registry lookup before TORX, deterministic-embedding, ELF, or RTPTPA work."
+category: "Work and knowledge"
+include_in_prompt: true
