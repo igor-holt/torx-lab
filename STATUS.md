@@ -1,6 +1,9 @@
 # TORX Lab — STATUS (Dec 21, 2026, double-time push)
 
-Local build/staging only. Nothing published, posted, submitted, or spent.
+Published to GitHub Dec 21, 2026 on Igor's explicit go-ahead:
+https://github.com/igor-holt/torx-lab (initial commit
+88d32a7f21bee855acd2ad2e1d7f04a71a82edf6, 18 files). No license file —
+Igor has not chosen one for TORX Lab yet.
 
 ## Built
 - `plugin/server.py` — stdlib-only MCP stdio JSON-RPC server (748 lines), 3 tools:

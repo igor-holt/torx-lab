@@ -1,9 +1,9 @@
 # TORX Lab
 
-Local research lab for TORX in Igor Apollovich Holt's work. Staged Dec 21, 2026
-on Igor's voice direction ("we should also have a Torx lab"). Local only —
-nothing here is published, posted, or submitted without Igor's explicit
-per-item go-ahead.
+Research lab for TORX in Igor Apollovich Holt's work. Staged Dec 21, 2026
+on Igor's voice direction ("we should also have a Torx lab"); published to
+GitHub Dec 21, 2026 on his explicit go-ahead:
+https://github.com/igor-holt/torx-lab
 
 ## What TORX is here
 
