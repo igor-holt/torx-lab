@@ -5,6 +5,30 @@ Ranked next experiments. Each needs a pre-registration in `experiments/`
 Compute estimates are [DERIVED] from Dec 20–21 run costs; falsifier is the
 result that closes the lane.
 
+## 0. codon_opt patterns → RTPTPA v2.2 / prune selection (Dec 22, 2026)
+
+From `CODON-OPT-EVAL.md` (extropic-ai/codon_opt @ 57053b85, read-only
+inspection; execution blocked on Igor go-ahead after execution-risk
+gate). Port: colored block-Gibbs annealing scored by true energy
+(replacing RTPTPA surrogate-then-snap), adaptive-Lagrangian global
+constraint term, DWC + P-ramping. Then offline annealed chunk
+selection for `semantic_cache_prune`.
+
+- **Falsifier:** annealed sampler fails to beat RTPTPA evolved fitness
+  −1.623±0.295 at equal wall-clock (5 seeds, controls retained), or
+  annealed prune selection fails to beat greedy relevance retained
+  (0.800 @25% lexical / 0.600 paraphrase) at equal budget.
+- **Compute:** CPU-minutes quickstart first (needs Igor go-ahead to
+  execute external code); spike ~1–3 GPU-h Kaggle/Colab.
+- **Gate:** Igor go-ahead before running codon_opt itself; Apache-2.0
+  parts only, never `qodon/` (GPL-3.0).
+- **Status Dec 22, 2026:** Igor skipped codon_opt execution, directed
+  design. Spike (rank-1 family) measured −2.140±0.123 vs evolved
+  −1.623 — falsifier unmet. Design written:
+  `RTPTPA-V22-DESIGN.md` (embedding family, exact-conditional Gibbs,
+  frozen falsifier/ablations/kill criteria). Next: build + pre-reg
+  file, then equal-wall-clock Kaggle/Colab run (1–3 GPU-h).
+
 ## 1. TORX gradients on the Biomed model corpus (Igor's idea, Dec 21 — not run)
 
 Plot TORX gradients on the Biomed model's existing corpus and test whether
@@ -52,3 +76,12 @@ verification of the distilled artifact.
 - **Compute:** harness ~2–4 GPU-h to validate; distill itself 10–25 GPU-h
   (owned by the MTEB lane, not this lab).
 - **Gate:** Igor's go-ahead before any model publish/submission.
+
+- **Status Dec 23, 2026: RTPTPA v2.2 REFUTED (REGISTRY #7).** Main dim4
+  −1.643 vs frozen bar −1.623, λ saturated 32/32 chains all seeds,
+  annealer had 1.68× evolved wall-clock and still failed. Lane closed,
+  no schedule-tuning rescue. Prune-selection annealer was already
+  tested Dec 22 in a parallel chat and REFUTED (REGISTRY #8):
+  @25% lexical 0.600 vs greedy 0.800, paraphrase 0.333 vs 0.600 —
+  not an open sub-item; greedy stays the ship path. Free-matrix
+  annealer (v2.3) also REFUTED Dec 22 (REGISTRY #9, −6.017±0.146).

@@ -69,3 +69,22 @@ source (compress leg is LLM-driven, unmeasured, bounded analytically).
   DCP replacement; ship gate+registry regardless. No "beats DCP" product
   claim. Detail: plugin/BENCHMARK.md incumbent section,
   plugin/incumbent_benchmark.py, plugin/incumbent_results.json.
+
+## RTPTPA v2.2 falsifier run (Dec 23, 2026) — FAIL / REFUTED
+Private Kaggle `invariantx/rtptpa-v22-annealed`, JAX 0.11.1 2×T4,
+32 chains × 80 sweeps, 5 seeds. Main dim4 −1.643±0.117 vs frozen bar
+−1.623; evolved re-measured −1.623±0.295 (exact v2.1 replication).
+λ saturated cap 60 on 32/32 chains all seeds (kill criterion);
+annealer wall 253s/seed vs evolved 151s (equal-wall-clock not met,
+failure despite 1.68× budget). Ablations dim2 −1.676 / dim8 −1.788 /
+rank1 −2.129 / no-adaptive −1.964 / no-annealing −1.980; controls
+beaten 5/5. Registry #7; artifacts `~/workspace/rtptpa-v22/`,
+results sha256 c92b6fcb…. Synthetic only, no retrieval claim.
+
+## Cross-chat reconciliation (Dec 23, 2026)
+Annealed prune selection was tested Dec 22 in a parallel chat and
+REFUTED (REGISTRY #8): @25% lexical 0.600 vs greedy 0.800, paraphrase
+0.333 vs 0.600; greedy remains ship path. Free-matrix annealer v2.3
+REFUTED Dec 22 (REGISTRY #9, −6.017±0.146). Local REGISTRY/BACKLOG
+are ahead of the public torx-lab repo; publishing the update needs
+Igor's per-item go-ahead.

@@ -104,3 +104,55 @@ pre-registration + Igor's gate:
 Registry seeded Dec 21, 2026: **6 entries** (4 refuted/closed, 2 synthetic
 passes). New entries append below with the same fields; verdicts cite the
 pre-registration in `experiments/`.
+
+## 7. RTPTPA v2.2 annealed Track A — REFUTED, synthetic only (Dec 23, 2026)
+
+- **Hypothesis:** exact-conditional Gibbs annealing scored by true energy,
+  per-node level + 4-dim categorical embedding family, adaptive-λ (cap 60),
+  beats v2.1 evolved mean −1.623 (frozen falsifier, `RTPTPA-V22-DESIGN.md`).
+- **Protocol:** private Kaggle kernel `invariantx/rtptpa-v22-annealed`
+  (kernelId 154262802), JAX 0.11.1, 2×T4, 32 chains × 80 sweeps, seeds
+  11/23/37/53/71, v2.1 evolution re-measured same session.
+- **Result [MEASURED]:** main dim4 **−1.643±0.117** vs bar −1.623 and
+  evolved re-measured **−1.623±0.295** (exact replication of v2.1 mean).
+  Per-seed main: −1.636/−1.488/−1.772/−1.778/−1.544 (wins 3/5 vs evolved).
+  Ablations: dim2 −1.676, dim8 −1.788, rank1 −2.129 (spike −2.140
+  replicated), no-adaptive −1.964, no-annealing −1.980. Controls beaten
+  5/5 (G1/collapsed −6.577 — identical by diffuse normalization scale
+  invariance — random −6.357, shuffled −5.592).
+- **Kill criteria triggered:** λ saturated at cap 60 on 32/32 chains, all
+  5 seeds → variance-floor constraint formulation misspecified. Equal
+  wall-clock also not met: annealer 253s/seed vs evolved 151s/seed
+  (1.68× budget) and still failed — refutation is stronger, not weaker.
+- **Verdict:** falsifier **FAIL**; lane closed per design, no
+  schedule-tuning rescue. Adaptive-λ and annealing each help (~+0.33)
+  but the embedding family + annealer does not beat CPPN evolution.
+  Synthetic only, no retrieval claim.
+- **Artifacts:** `~/workspace/rtptpa-v22/` (code sha256 394f1e56…,
+  results sha256 c92b6fcb1f5147fa789456c60f40935126934347e21310a13eabe52bbbdbea1b).
+
+## 8. Annealed prune selection — REFUTED, greedy stays ship path (Dec 22, 2026)
+
+- **Hypothesis:** offline Potts + adaptive-λ annealed chunk selection
+  beats greedy `semantic_cache_prune` relevance retained at equal budget
+  (pre-registration `experiments/2026-12-22-codon-patterns-rtptpa-v22-prune.md`).
+- **Result [MEASURED]:** @25% budget lexical **0.600 vs greedy 0.800**,
+  paraphrase **0.333 vs 0.600**; @50% lexical 0.967 vs 0.967,
+  paraphrase 0.900 vs 0.967. Annealed ~1.3–2.0s vs greedy ~0.1s,
+  seeded repeat identical. Raw: `plugin/annealed_prune_results.json`.
+- **Verdict:** falsifier **FAIL**; do not re-run as an open sub-item.
+  Greedy deterministic prune remains the ship path; annealer stays
+  offline-only and out of `server.py`. Synthetic fixtures only.
+
+## 9. RTPTPA free-matrix annealer (v2.3) — REFUTED, synthetic only (Dec 22, 2026)
+
+- **Hypothesis:** removing the per-node gain-family restriction (1,128
+  independent edge variables) lets annealing beat evolved −1.623
+  (pre-registration `experiments/2026-12-22-rtptpa-free-matrix-annealer.md`,
+  sha256 b00e1528… before any run).
+- **Result [MEASURED, local CPU, 5 seeds]:** annealed **−6.017±0.146**
+  vs frozen refute band ≤−1.918; 0/5 seed wins vs evolved; λ saturated
+  at clamp on every chain. Raw: `~/workspace/rtptpa-v21-fixed/v23/rtptpa_v23_results.json`.
+- **Verdict:** falsifier **FAIL** decisively; evaluation-count parity is
+  not search-move parity [DERIVED, post-hoc]. No variant retry without
+  fresh pre-registration + Igor go-ahead. Synthetic only, no retrieval claim.
