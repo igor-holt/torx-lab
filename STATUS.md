@@ -1,9 +1,11 @@
-# TORX Lab — STATUS (Dec 21, 2026, double-time push)
+# TORX Lab — STATUS (updated Dec 23, 2026)
 
 Published to GitHub Dec 21, 2026 on Igor's explicit go-ahead:
 https://github.com/igor-holt/torx-lab (initial commit
-88d32a7f21bee855acd2ad2e1d7f04a71a82edf6, 18 files). No license file —
-Igor has not chosen one for TORX Lab yet.
+88d32a7f21bee855acd2ad2e1d7f04a71a82edf6, 18 files). Dual-licensed
+MIT OR Apache-2.0 since Dec 22, 2026 (commit 1fdafad, Copyright 2026
+Kovach Enterprises LLC). Registry entries #7–#9 published Dec 23, 2026
+(commit 22a2542d).
 
 ## Built
 - `plugin/server.py` — stdlib-only MCP stdio JSON-RPC server (748 lines), 3 tools:
@@ -85,6 +87,7 @@ results sha256 c92b6fcb…. Synthetic only, no retrieval claim.
 Annealed prune selection was tested Dec 22 in a parallel chat and
 REFUTED (REGISTRY #8): @25% lexical 0.600 vs greedy 0.800, paraphrase
 0.333 vs 0.600; greedy remains ship path. Free-matrix annealer v2.3
-REFUTED Dec 22 (REGISTRY #9, −6.017±0.146). Local REGISTRY/BACKLOG
-are ahead of the public torx-lab repo; publishing the update needs
-Igor's per-item go-ahead.
+REFUTED Dec 22 (REGISTRY #9, −6.017±0.146). Reconciled
+REGISTRY/BACKLOG/STATUS plus CODON-OPT-EVAL.md and
+RTPTPA-V22-DESIGN.md published Dec 23, 2026 on Igor's go-ahead
+(commit 22a2542d); public registry matches local.
