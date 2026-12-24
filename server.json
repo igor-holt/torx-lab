@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.igor-holt/torx-lab",
+  "title": "TORX Lab",
+  "description": "Deterministic context pruning, verification gate receipts, refutation registry. Local, free.",
+  "version": "0.1.0",
+  "websiteUrl": "https://github.com/igor-holt/torx-lab",
+  "repository": { "url": "https://github.com/igor-holt/torx-lab", "source": "github" },
+  "packages": [
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/igor-holt/torx-lab/releases/download/v0.1.0/torx-lab.mcpb",
+      "fileSha256": "cb45f6d02bae90aec5f0da3168c6d95e71f4723bcb9192bded8e716dac360f4f",
+      "version": "0.1.0",
+      "transport": { "type": "stdio" }
+    }
+  ]
+}
