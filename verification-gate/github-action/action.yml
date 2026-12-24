@@ -1,0 +1,85 @@
+name: "TORX Verification Gate"
+description: >-
+  Deterministic PASS/FAIL regression gate for evaluation metrics:
+  integer micro-unit deltas, protocol/judged-count denominator guards,
+  required hash matches, SHA-256 hash receipts. No LLM judge.
+  Fails the job (exit 1) when the candidate regresses past tolerance.
+# Published Dec 23, 2026 in igor-holt/torx-lab. Assumes the torx-lab
+# repo layout: gate_cli.py finds the gate at ../../plugin/server.py
+# relative to this action (the action checkout includes the full repo). If this directory is
+# ever extracted into a standalone action repo, vendor plugin/server.py
+# next to gate_cli.py (it is searched first) or set the server-path input.
+inputs:
+  baseline:
+    description: "Path to baseline JSON (run object or bare metrics object)"
+    required: false
+    default: ""
+  candidate:
+    description: "Path to candidate JSON (run object or bare metrics object)"
+    required: false
+    default: ""
+  baseline-metrics:
+    description: 'Inline baseline metrics JSON, e.g. {"ndcg10": 0.8520}'
+    required: false
+    default: ""
+  candidate-metrics:
+    description: 'Inline candidate metrics JSON, e.g. {"ndcg10": 0.8287}'
+    required: false
+    default: ""
+  tolerance:
+    description: "Allowed regression per metric (e.g. 0.001)"
+    required: false
+    default: "0"
+  lower-is-better:
+    description: "Comma-separated metrics where an increase is a regression"
+    required: false
+    default: ""
+  require-hash-match:
+    description: "Comma-separated hash names that must match in both runs"
+    required: false
+    default: ""
+  output:
+    description: "Optional path to also write the receipt JSON"
+    required: false
+    default: ""
+  server-path:
+    description: "Optional explicit path to plugin/server.py"
+    required: false
+    default: ""
+outputs:
+  verdict:
+    description: "PASS or FAIL"
+    value: ${{ steps.gate.outputs.verdict }}
+runs:
+  using: "composite"
+  steps:
+    - id: gate
+      shell: bash
+      env:
+        TORX_BASELINE: ${{ inputs.baseline }}
+        TORX_CANDIDATE: ${{ inputs.candidate }}
+        TORX_BASELINE_METRICS: ${{ inputs.baseline-metrics }}
+        TORX_CANDIDATE_METRICS: ${{ inputs.candidate-metrics }}
+        TORX_TOLERANCE: ${{ inputs.tolerance }}
+        TORX_LOWER_IS_BETTER: ${{ inputs.lower-is-better }}
+        TORX_REQUIRE_HASH_MATCH: ${{ inputs.require-hash-match }}
+        TORX_OUTPUT: ${{ inputs.output }}
+        TORX_SERVER_PATH: ${{ inputs.server-path }}
+      run: |
+        args=(--tolerance "$TORX_TOLERANCE")
+        [ -n "$TORX_BASELINE" ] && args+=(--baseline "$TORX_BASELINE")
+        [ -n "$TORX_CANDIDATE" ] && args+=(--candidate "$TORX_CANDIDATE")
+        [ -n "$TORX_BASELINE_METRICS" ] && args+=(--baseline-metrics "$TORX_BASELINE_METRICS")
+        [ -n "$TORX_CANDIDATE_METRICS" ] && args+=(--candidate-metrics "$TORX_CANDIDATE_METRICS")
+        [ -n "$TORX_LOWER_IS_BETTER" ] && args+=(--lower-is-better "$TORX_LOWER_IS_BETTER")
+        [ -n "$TORX_REQUIRE_HASH_MATCH" ] && args+=(--require-hash-match "$TORX_REQUIRE_HASH_MATCH")
+        [ -n "$TORX_OUTPUT" ] && args+=(--output "$TORX_OUTPUT")
+        [ -n "$TORX_SERVER_PATH" ] && args+=(--server "$TORX_SERVER_PATH")
+        set +e
+        python3 "$GITHUB_ACTION_PATH/gate_cli.py" "${args[@]}" | tee torx-gate-receipt.json
+        code=${PIPESTATUS[0]}
+        set -e
+        verdict=$(python3 -c "import json;print(json.load(open('torx-gate-receipt.json'))['verdict'])" 2>/dev/null || echo "ERROR")
+        echo "verdict=$verdict" >> "$GITHUB_OUTPUT"
+        echo "TORX verification gate: $verdict (exit $code)"
+        exit "$code"

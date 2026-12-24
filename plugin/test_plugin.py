@@ -4,6 +4,7 @@
 
 import json
 import os
+import re
 import subprocess
 import sys
 import unittest
@@ -262,7 +263,15 @@ class TestRegistryQuery(unittest.TestCase):
         self.assertEqual(out["matches_total"], 0)
         self.assertEqual(out["matches"], [])
         self.assertEqual(len(out["registry_sha256"]), 64)
-        self.assertEqual(out["entries_total"], 6)
+        # Derive the expected count from REGISTRY.md itself ("## "
+        # headings, the same entries registry_query parses) so adding
+        # a registry entry does not break this test.
+        registry_path = os.path.join(HERE, "..", "REGISTRY.md")
+        with open(registry_path, encoding="utf-8") as fh:
+            expected = len(re.findall(r"^##\s+.*\S\s*$", fh.read(),
+                                      flags=re.MULTILINE))
+        self.assertGreater(expected, 0)
+        self.assertEqual(out["entries_total"], expected)
 
     def test_determinism_byte_identical(self):
         args = {"query": "orthogonality refuted"}

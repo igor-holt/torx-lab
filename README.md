@@ -44,6 +44,40 @@ the remaining ideas under protocol instead of by assertion. See
    recorded with the same care as a confirmation. Revival requires fresh
    pre-registration and Igor's gate, not repetition.
 
+## Verification gate (free GitHub Action)
+
+Deterministic PASS/FAIL regression gate for evaluation metrics —
+integer micro-unit deltas, protocol + judged-count denominator guards,
+required hash matches, SHA-256 hash receipts, no LLM judge. Same
+inputs always produce the same verdict and receipt. Published
+Dec 23, 2026; not listed on the GitHub Marketplace.
+
+```yaml
+- name: TORX verification gate
+  uses: igor-holt/torx-lab/verification-gate/github-action@main
+  with:
+    baseline: eval/baseline.json
+    candidate: eval/candidate.json
+    tolerance: "0.001"
+    require-hash-match: "protocol_descriptor,qrels"
+    output: torx-gate-receipt.json
+```
+
+The step exits `1` on FAIL, `0` on PASS. It gates numbers you supply
+under a tolerance you choose; it does not run your evaluation,
+recompute metrics, or judge statistical significance. Detail:
+[verification-gate/github-action/README.md](verification-gate/github-action/README.md).
+Worked receipts on two real, already-refuted scenarios (SciFact
+0.8520 → 0.8287 FAIL; FiQA withdrawn denominator FAIL):
+[verification-gate/demo/](verification-gate/demo/).
+
+A hosted $0.99 attested-receipt tier is planned but **not live** —
+there is no payment link and nothing to buy here yet. Demand is being
+tested under a pre-registered 30-day falsifier (published Dec 23,
+2026; day-30 check Jan 22, 2027): fewer than 25 installs/repos or
+fewer than 5 qualified conversations kills the paid tier; the free
+gate stays either way.
+
 ## Connections
 
 - **Primary repo:** `igor-holt/deterministic-embedding-retrieval-proof` —
@@ -65,4 +99,6 @@ the remaining ideas under protocol instead of by assertion. See
   estimates.
 - `experiments/` — pre-registrations (`TEMPLATE.md` inside).
 - `results/` — run outputs and verdict notes, hashed.
-- `PLUGIN-PLAN.md` — plugin/connection plan, staged only.
+- `PLUGIN-PLAN.md` — plugin/connection plan.
+- `plugin/` — MCP server (prune, verification gate, registry query) + tests.
+- `verification-gate/` — free GitHub Action wrapper + demo receipts.

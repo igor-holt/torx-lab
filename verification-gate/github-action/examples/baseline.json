@@ -1,0 +1,7 @@
+{
+  "label": "scifact-baseline-judged-only",
+  "metrics": {"ndcg10_scifact": 0.8520},
+  "hashes": {},
+  "judged_count": 300,
+  "protocol": "judged-only"
+}

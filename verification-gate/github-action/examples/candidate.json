@@ -1,0 +1,7 @@
+{
+  "label": "scifact-pull-lift-candidate",
+  "metrics": {"ndcg10_scifact": 0.8287},
+  "hashes": {},
+  "judged_count": 300,
+  "protocol": "judged-only"
+}

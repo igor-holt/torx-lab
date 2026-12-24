@@ -1,0 +1,78 @@
+{
+  "gate_result": {
+    "baseline_label": "scifact-baseline-judged-only",
+    "candidate_label": "scifact-pull-lift-candidate",
+    "deltas": {
+      "ndcg10_scifact": {
+        "baseline_micro": 852000,
+        "candidate_micro": 828700,
+        "delta_micro": -23300,
+        "lower_is_better": false,
+        "tolerance_micro": 1000
+      }
+    },
+    "failures": [
+      {
+        "check": "regression",
+        "detail": "delta_micro -23300 exceeds tolerance_micro 1000",
+        "metric": "ndcg10_scifact"
+      }
+    ],
+    "judged_count": {
+      "baseline": 300,
+      "candidate": 300
+    },
+    "receipts": {
+      "baseline_sha256": "589ad6e5ed95730cd72ad37c66a96b8bb16cc4f291ef4c7d7b31b9b8a4482333",
+      "candidate_sha256": "e3193c50af5c61e687ed0ec36467484307466acec360473cdc84de2d24161466",
+      "verdict_sha256": "38a1dd71fd86eb3bdbaba3e7b61f098ab8e8d08cfe0c5556bbaa183835147a95"
+    },
+    "tool": "verification_gate",
+    "verdict": "FAIL"
+  },
+  "inputs": {
+    "baseline": {
+      "hashes": {
+        "protocol_descriptor": "30c9b458be68814fe0dd1ef784057537ebe141c09627cc47699a1fa44a35ca9a"
+      },
+      "judged_count": 300,
+      "label": "scifact-baseline-judged-only",
+      "metrics": {
+        "ndcg10_scifact": 0.852
+      },
+      "protocol": "judged-only"
+    },
+    "candidate": {
+      "hashes": {
+        "protocol_descriptor": "30c9b458be68814fe0dd1ef784057537ebe141c09627cc47699a1fa44a35ca9a"
+      },
+      "judged_count": 300,
+      "label": "scifact-pull-lift-candidate",
+      "metrics": {
+        "ndcg10_scifact": 0.8287
+      },
+      "protocol": "judged-only"
+    },
+    "gate_options": {
+      "require_hash_match": [
+        "protocol_descriptor"
+      ],
+      "require_judged_not_shrunk": true,
+      "tolerance": 0.001
+    }
+  },
+  "interpretation": {
+    "does_not_prove": [
+      "That 0.8520 / 0.8287 are themselves correct measurements -- they are taken as recorded, not recomputed here.",
+      "Statistical significance of the -0.0233 delta, or that pull-lift is refuted in general; only that this candidate regresses past the stated tolerance against this baseline.",
+      "Anything about encoder quality beyond this one metric on this one judged set."
+    ],
+    "proves": [
+      "Given baseline 0.8520 and candidate 0.8287 under the same protocol and judged_count (300), with tolerance 0.001, the gate deterministically returns FAIL with delta -23,300 micro (-0.0233); regression is the sole failure, so the verdict is not an artifact of a protocol/denominator change.",
+      "The receipt hashes bind the exact baseline, candidate and verdict inputs; re-running this script reproduces them byte-identically."
+    ]
+  },
+  "provenance_note": "Metric values, judged counts and protocols are the historical figures supplied in the task brief. This script does not re-run any embedding/retrieval evaluation and does not recompute them from qrels; it only runs the deterministic gate over those inputs.",
+  "scenario": "scifact",
+  "title": "SciFact pull-lift candidate vs judged-only baseline"
+}

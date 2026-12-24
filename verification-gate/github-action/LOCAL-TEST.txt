@@ -1,0 +1,105 @@
+Local test run (actual output, 2026-12-23). FAIL must exit 1, PASS must exit 0.
+
+$ python3 gate_cli.py --baseline examples/baseline.json --candidate examples/candidate.json --tolerance 0.001
+{
+  "baseline_label": "scifact-baseline-judged-only",
+  "candidate_label": "scifact-pull-lift-candidate",
+  "deltas": {
+    "ndcg10_scifact": {
+      "baseline_micro": 852000,
+      "candidate_micro": 828700,
+      "delta_micro": -23300,
+      "lower_is_better": false,
+      "tolerance_micro": 1000
+    }
+  },
+  "failures": [
+    {
+      "check": "regression",
+      "detail": "delta_micro -23300 exceeds tolerance_micro 1000",
+      "metric": "ndcg10_scifact"
+    }
+  ],
+  "judged_count": {
+    "baseline": 300,
+    "candidate": 300
+  },
+  "receipts": {
+    "baseline_sha256": "290ef879bd4cfe5da02b0f4f720200fa8373a6f35afc75567143508190a04093",
+    "candidate_sha256": "6944476b7ad6c03a2cd006e797ed2da3f5e18b742bb54070e537ecb9c5e94dba",
+    "verdict_sha256": "1351263731a397574537ac8d88a2cbbede7e80eb345bacb9a1f3868fc06879c9"
+  },
+  "tool": "verification_gate",
+  "verdict": "FAIL"
+}
+verdict: FAIL
+exit_code=1
+
+$ python3 gate_cli.py --baseline-metrics {"ndcg10_scifact": 0.8520} --candidate-metrics {"ndcg10_scifact": 0.8520} --tolerance 0.001
+{
+  "baseline_label": null,
+  "candidate_label": null,
+  "deltas": {
+    "ndcg10_scifact": {
+      "baseline_micro": 852000,
+      "candidate_micro": 852000,
+      "delta_micro": 0,
+      "lower_is_better": false,
+      "tolerance_micro": 1000
+    }
+  },
+  "failures": [],
+  "judged_count": {
+    "baseline": null,
+    "candidate": null
+  },
+  "receipts": {
+    "baseline_sha256": "e446393bfafe62fe42a6684d96d89273f36ea6ef6f11dff352c19d46ddc8ea2e",
+    "candidate_sha256": "e446393bfafe62fe42a6684d96d89273f36ea6ef6f11dff352c19d46ddc8ea2e",
+    "verdict_sha256": "94455bc48c2cd2e17c3b58828eec0f101f5abafef184b0df2783427112ac2ad5"
+  },
+  "tool": "verification_gate",
+  "verdict": "PASS"
+}
+verdict: PASS
+exit_code=0
+
+$ python3 gate_cli.py --baseline-json <fiqa corrected 0.3174/648/judged-only> --candidate-json <fiqa withdrawn 0.0575/6648/all-queries> --tolerance 0.001
+{
+  "baseline_label": "fiqa-corrected",
+  "candidate_label": "fiqa-withdrawn",
+  "deltas": {
+    "ndcg10_fiqa": {
+      "baseline_micro": 317400,
+      "candidate_micro": 57500,
+      "delta_micro": -259900,
+      "lower_is_better": false,
+      "tolerance_micro": 1000
+    }
+  },
+  "failures": [
+    {
+      "check": "protocol_mismatch",
+      "detail": "protocols differ: 'judged-only' vs 'all-queries-including-unjudged-zeros'",
+      "metric": null
+    },
+    {
+      "check": "regression",
+      "detail": "delta_micro -259900 exceeds tolerance_micro 1000",
+      "metric": "ndcg10_fiqa"
+    }
+  ],
+  "judged_count": {
+    "baseline": 648,
+    "candidate": 6648
+  },
+  "receipts": {
+    "baseline_sha256": "f0a135b1b3957cf4c219da4f2b704726ee699f151ad41a5bc79c517c5b069501",
+    "candidate_sha256": "700d5327530366492ceac221cfb986331442cbbc459e06a81fd269c8d5ded228",
+    "verdict_sha256": "48b84a9958c2f3c09635e1b95b41e42b322a4fb4c4ca0909f1d9e63868d77f47"
+  },
+  "tool": "verification_gate",
+  "verdict": "FAIL"
+}
+verdict: FAIL
+exit_code=1
