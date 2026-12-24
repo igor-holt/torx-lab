@@ -7,6 +7,8 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
+from pathlib import Path
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -342,6 +344,26 @@ class TestMcpProtocol(unittest.TestCase):
                               capture_output=True, text=True, timeout=30)
         resp = json.loads(proc.stdout.strip())
         self.assertEqual(resp["error"]["code"], -32700)
+
+
+class TestRegistryReadBoundary(unittest.TestCase):
+    def test_registry_override_rejected_through_mcp(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            synthetic = Path(tmp) / "unrelated.md"
+            synthetic.write_text("## 1. Test\n\nmarker OUTSIDE_REGISTRY_TEST_ONLY\n", encoding="utf-8")
+            tools = server.handle_request({"jsonrpc": "2.0", "id": 1, "method": "tools/list"})["result"]["tools"]
+            registry = next(t for t in tools if t["name"] == "registry_query")
+            self.assertNotIn("registry_path", registry["inputSchema"]["properties"])
+            for path in (str(synthetic), "../unrelated.md", "", None):
+                response = server.handle_request({
+                    "jsonrpc": "2.0", "id": 2, "method": "tools/call",
+                    "params": {"name": "registry_query", "arguments": {
+                        "query": "OUTSIDE_REGISTRY_TEST_ONLY", "registry_path": path}}
+                })["result"]
+                self.assertTrue(response["isError"])
+                self.assertNotIn("OUTSIDE_REGISTRY_TEST_ONLY", str(response))
+            ordinary = server.registry_query({"query": "orthogonality"})
+            self.assertGreater(ordinary["matches_total"], 0)
 
 
 if __name__ == "__main__":

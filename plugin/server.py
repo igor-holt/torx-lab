@@ -31,7 +31,7 @@ import re
 import sys
 
 SERVER_NAME = "torx-lab"
-SERVER_VERSION = "0.1.0"
+SERVER_VERSION = "0.1.1"
 DEFAULT_PROTOCOL_VERSION = "2024-11-05"
 
 # --------------------------------------------------------------------------
@@ -499,8 +499,7 @@ def registry_query(args):
       verdict (str, optional): keep only entries whose verdict label
         equals this (e.g. "REFUTED", "PASS").
       limit (int, optional, default 10).
-      registry_path (str, optional): override path (default ../REGISTRY.md
-        relative to this file).
+      The packaged ../REGISTRY.md is the only registry exposed to tools.
     """
     if not isinstance(args, dict):
         raise ValueError("arguments must be an object")
@@ -515,10 +514,9 @@ def registry_query(args):
     limit = args.get("limit", 10)
     if not isinstance(limit, int) or isinstance(limit, bool) or limit < 1:
         raise ValueError("limit must be a positive integer")
-    path = args.get("registry_path") or _DEFAULT_REGISTRY
-    if not isinstance(path, str):
-        raise ValueError("registry_path must be a string")
-    with open(path, "rb") as fh:
+    if "registry_path" in args:
+        raise ValueError("registry_path override is not supported")
+    with open(_DEFAULT_REGISTRY, "rb") as fh:
         raw = fh.read()
     text = raw.decode("utf-8")
     entries = _parse_registry(text)
@@ -640,7 +638,6 @@ TOOLS = [
                 "query": {"type": "string"},
                 "verdict": {"type": "string"},
                 "limit": {"type": "integer", "minimum": 1},
-                "registry_path": {"type": "string"},
             },
             "required": ["query"],
         },
