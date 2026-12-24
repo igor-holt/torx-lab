@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TORX Verification Gate — PASS/FAIL you can replay</title>
+<meta name="description" content="Deterministic PASS/FAIL regression gate for model, prompt, embedding, and chunking changes. Integer arithmetic, pre-registered delta, SHA-256 receipt. Free and local; no LLM judge.">
+<style>
+  :root{--bg:#0d1117;--panel:#161b22;--line:#30363d;--text:#e6edf3;--muted:#9da7b3;--accent:#3fb950;--fail:#f85149;--link:#58a6ff}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+  main{max-width:860px;margin:0 auto;padding:48px 20px 72px}
+  h1{font-size:2.2rem;line-height:1.2;margin:.2em 0 .4em}
+  h2{font-size:1.35rem;margin:2.2em 0 .6em;border-bottom:1px solid var(--line);padding-bottom:.3em}
+  p,li{color:var(--text)}
+  .muted,.note{color:var(--muted);font-size:.92rem}
+  .kicker{color:var(--accent);font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:.8rem}
+  .cta{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0 8px}
+  .btn{display:inline-block;padding:10px 18px;border-radius:8px;border:1px solid var(--line);color:var(--text);text-decoration:none;font-weight:600}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#04140a}
+  .btn.disabled{opacity:.55}
+  a{color:var(--link)}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em;background:var(--panel);padding:.1em .35em;border-radius:6px}
+  pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;overflow-x:auto}
+  pre code{background:none;padding:0}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin:16px 0}
+  .fail{color:var(--fail);font-weight:700}
+  .pass{color:var(--accent);font-weight:700}
+  table{border-collapse:collapse;width:100%;margin:16px 0;font-size:.95rem}
+  th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+  th{background:var(--panel)}
+  footer{margin-top:56px;border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:.9rem}
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">TORX Lab · Verification Gate</p>
+  <h1>Your LLM judge is a coin flip with an invoice.</h1>
+  <p>TORX Verification Gate gives model, prompt, embedding, and chunking changes a
+  deterministic <strong>PASS/FAIL</strong>: integer arithmetic, a pre-registered delta on your
+  frozen judged set, and a SHA-256 receipt anyone can replay. Same inputs, same verdict —
+  every run, every machine, no judge model in the loop.</p>
+
+  <div class="cta">
+    <a class="btn primary" href="https://github.com/igor-holt/torx-lab/tree/main/verification-gate/github-action">Run the free gate (GitHub Action)</a>
+    <a class="btn" href="https://github.com/igor-holt/torx-lab">Repo</a>
+    <a class="btn disabled" aria-disabled="true" title="Not live yet">Attested receipt — $0.99 (not live)</a>
+  </div>
+  <p class="note">Free and local: the gate runs in your CI or as an MCP tool
+  (<code>io.github.igor-holt/torx-lab</code> on the
+  <a href="https://registry.modelcontextprotocol.io/v0/servers?search=torx-lab">official MCP Registry</a>).
+  The $0.99 hosted attested-receipt tier is <strong>not live</strong> — there is no payment link
+  and nothing to buy on this page.</p>
+
+  <h2>The problem</h2>
+  <p>You ship a model swap or a prompt edit. To check it didn't regress retrieval, you either:</p>
+  <ul>
+    <li>pay an LLM judge — per call, forever, for a verdict that can flip when you re-run the
+    identical evaluation, or</li>
+    <li>have a human re-read outputs — in worked cost models, human review is ≈99% of the cost
+    per correct answer <span class="muted">[DERIVED — third-party worked model, $14.43 vs $0.03
+    price-sheet; your mileage will vary, the shape won't]</span>.</li>
+  </ul>
+  <p>Neither gives you a fact you can put in a PR, an audit file, or a post-incident review.
+  A judge's opinion is not a receipt.</p>
+
+  <h2>How it works</h2>
+  <ol>
+    <li><strong>Freeze the judged set.</strong> Your queries, your relevance judgments, your
+    protocol — hashed. If the set changes, the hash changes, and the gate says so instead of
+    silently comparing unlike runs.</li>
+    <li><strong>Pre-register the bar.</strong> “FAIL if judged-only nDCG@10 drops more than X
+    micro-units vs baseline.” The threshold is set before the candidate runs, not negotiated after.</li>
+    <li><strong>Get a verdict + receipt.</strong> Deterministic PASS/FAIL, the exact integer delta,
+    judged count, protocol, and a SHA-256 receipt. Replay it bit-identically whenever anyone asks
+    “says who?”</li>
+  </ol>
+  <p>Guards built in: input-hash mismatch, judged-count shrink, and protocol mismatch are hard
+  failures, not warnings — the ways regression comparisons quietly lie.</p>
+
+  <h2>Install</h2>
+  <p>GitHub Action (published in the repo; not listed on the GitHub Marketplace):</p>
+  <pre><code>- name: TORX verification gate
+  uses: igor-holt/torx-lab/verification-gate/github-action@main
+  with:
+    baseline: eval/baseline.json
+    candidate: eval/candidate.json
+    tolerance: "0.001"
+    require-hash-match: "protocol_descriptor,qrels"
+    output: torx-gate-receipt.json</code></pre>
+  <p>The step exits <code>1</code> on FAIL (failing the job), <code>0</code> on PASS, prints the
+  receipt JSON, and exposes a <code>verdict</code> output. Or run it as an MCP server:
+  <code>io.github.igor-holt/torx-lab</code> v0.1.0 on the
+  <a href="https://registry.modelcontextprotocol.io/v0/servers?search=torx-lab">MCP Registry</a>
+  (tools: <code>verification_gate</code>, <code>semantic_cache_prune</code>,
+  <code>registry_query</code>), source in
+  <a href="https://github.com/igor-holt/torx-lab">igor-holt/torx-lab</a>, dual MIT OR Apache-2.0.</p>
+
+  <h2>Proof, with the caveats attached</h2>
+  <div class="panel">
+    <p><span class="fail">FAIL</span> — SciFact judged-only nDCG@10 0.8520 → 0.8287,
+    delta <strong>−23,300 micro-units</strong> at tolerance 0.001.
+    <a href="https://github.com/igor-holt/torx-lab/blob/main/verification-gate/demo/receipt-scifact.md">Receipt</a></p>
+    <p><span class="fail">FAIL</span> — FiQA withdrawn score 0.0575 over 6,648 queries vs corrected
+    0.3174 over 648 judged, delta <strong>−259,900 micro-units</strong>, with hash + protocol +
+    regression failures; the reverse direction also fails on the judged-count guard, so a
+    denominator change can't sneak through as an improvement.
+    <a href="https://github.com/igor-holt/torx-lab/blob/main/verification-gate/demo/receipt-fiqa.md">Receipt</a></p>
+    <p class="note">Real scenarios from our own evaluation history, re-run byte-identical.
+    Runner: <a href="https://github.com/igor-holt/torx-lab/blob/main/verification-gate/demo/run_demo.py">run_demo.py</a>.</p>
+  </div>
+  <ul>
+    <li>24/24 tests pass, including byte-identical outputs across separate processes
+    <span class="muted">[MEASURED, Dec 2026]</span>.</li>
+    <li>Gate latency 0.030 ms mean <span class="muted">[MEASURED, synthetic fixture]</span>.</li>
+    <li>Companion context-prune tool: on a synthetic 120-chunk labeled fixture (13,369 est.
+    tokens, seed 42), a 25% token budget retained 0.800 relevance vs 0.300 for truncation
+    <span class="muted">[MEASURED, synthetic — relevance is lexical by construction, token counts
+    are chars/4 estimates; a mechanism check, not a promise about your corpus]</span>. Prune is a
+    deterministic budget enforcer and complement to incumbent context pruners, not a replacement;
+    we make no “beats the incumbent” claim — its LLM-compress leg was unmeasured in our benchmark.</li>
+  </ul>
+  <p><strong>What we don't claim:</strong> the gate doesn't make your retrieval better, and no TORX
+  variant has a measured retrieval gain — our own refuted lanes (ELF-6, gradient orthogonality,
+  annealed prune selection, RTPTPA v2.2 annealing) are published in the
+  <a href="https://github.com/igor-holt/torx-lab/blob/main/REGISTRY.md">repo refutation registry</a>.
+  The gate makes your verdict reproducible. That's the product. No customers, install counts, or
+  revenue are claimed — none exist yet.</p>
+
+  <h2>Pricing</h2>
+  <table>
+    <tr><th></th><th>Free</th><th>Attested</th><th>GEM Audit</th><th>Deep Audit</th></tr>
+    <tr><td>Price</td><td>$0</td><td>$0.99 / receipt</td><td>$495 flat</td><td>$1,950</td></tr>
+    <tr><td>Deterministic PASS/FAIL + receipt</td><td>✓ local</td>
+        <td>✓ hosted, attested record — <strong>not live</strong></td>
+        <td>✓ installed on your judged set</td><td>✓</td></tr>
+    <tr><td>Human findings report, severity-ranked fixes</td><td>—</td><td>—</td>
+        <td>✓ one project</td><td>✓ scope confirmed before quoting</td></tr>
+    <tr><td>Evidence trail, measured-vs-inferred labeling</td><td>—</td><td>—</td><td>✓</td><td>✓</td></tr>
+  </table>
+  <p class="note">No payment link appears here: the attested endpoint is not live, and audit
+  engagement terms are confirmed directly before any work begins. Interested in an audit or the
+  attested tier when it ships? Open an issue on the
+  <a href="https://github.com/igor-holt/torx-lab/issues">repo</a>.</p>
+
+  <h2>FAQ</h2>
+  <p><strong>Is this another eval platform?</strong><br>
+  No. Eval platforms score generations with judge models and charge $100–$249+/mo for the
+  privilege, plus judge spend. This is one deterministic check that runs in your CI and produces
+  a receipt.</p>
+  <p><strong>What if my judged set is wrong?</strong><br>
+  Then the gate reproducibly enforces the wrong bar — still better than a nondeterministic verdict
+  on the wrong bar, because the receipt shows exactly which set, protocol, and threshold produced
+  the verdict. Choosing the set is judgment; the GEM Audit exists for that conversation.</p>
+  <p><strong>Does it replace human review?</strong><br>
+  No. It replaces re-verification of the specific regression question you pre-registered. Humans
+  still decide what to ship; they just stop re-deriving the same number by hand or by judge model.</p>
+  <p><strong>What does the receipt prove?</strong><br>
+  That these exact inputs, under this protocol and threshold, produce this verdict — replayable
+  bit-identically. It does not prove your judged set represents production traffic. Anyone selling
+  you that proof is selling something else.</p>
+  <p><strong>What does the gate not do?</strong><br>
+  It does not run your evaluation, recompute metrics, or judge statistical significance. It gates
+  numbers you supply, under a tolerance you choose. A <span class="pass">PASS</span> means “no
+  regression past tolerance under the same protocol, denominator, and hashes” — nothing more.</p>
+
+  <h2>Run it on your next change</h2>
+  <p>If the verdict ever disagrees with your judge, you'll have a receipt to argue from — which is
+  more than the judge gives you.</p>
+  <div class="cta">
+    <a class="btn primary" href="https://github.com/igor-holt/torx-lab/tree/main/verification-gate/github-action">Free gate →</a>
+    <a class="btn" href="https://github.com/igor-holt/torx-lab/blob/main/verification-gate/demo/receipt-scifact.md">Demo receipts</a>
+    <a class="btn" href="https://github.com/igor-holt/torx-lab/blob/main/REGISTRY.md">Refutation registry</a>
+  </div>
+
+  <footer>
+    TORX Lab · <a href="https://github.com/igor-holt/torx-lab">github.com/igor-holt/torx-lab</a> ·
+    dual MIT OR Apache-2.0 · MCP Registry <code>io.github.igor-holt/torx-lab</code> v0.1.0 ·
+    Measured numbers carry their synthetic-fixture caveats on this page; refutations are published,
+    not hidden.
+  </footer>
+</main>
+</body>
+</html>
